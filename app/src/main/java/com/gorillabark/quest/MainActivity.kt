@@ -18,6 +18,7 @@ class MainActivity : Activity() {
     private val textColor = Color.rgb(245, 240, 255)
     private lateinit var pageArea: LinearLayout
     private lateinit var status: TextView
+    private val prefs by lazy { getSharedPreferences("gorillabark_settings", MODE_PRIVATE) }
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
@@ -129,15 +130,17 @@ class MainActivity : Activity() {
     }
 
     private fun addToggle(title: String) {
+        val key = title.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
         val toggle = Switch(this).apply {
             text = title
             textSize = 16f
             setTextColor(textColor)
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            isChecked = false
+            isChecked = prefs.getBoolean(key, false)
         }
         toggle.setOnCheckedChangeListener { _, checked ->
-            status.text = "$title: ${if (checked) "ON" else "OFF"} • local UI setting"
+            prefs.edit().putBoolean(key, checked).apply()
+            status.text = "$title: ${if (checked) "ON" else "OFF"} • saved locally"
         }
         pageArea.addView(toggle, LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(8)
